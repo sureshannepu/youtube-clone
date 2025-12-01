@@ -1,21 +1,22 @@
-import { useState } from 'react'
-import './Home.css'
-import Sidebar from '../../Components/Sidebar/Sidebar'
-import Feed from '../../Components/Feed/Feed'
-
-import { useSidebarStore } from '../../store/sidebarStore'
+import { Suspense } from 'react';
+import Feed from '../../components/Feed/Feed'
+import { useAppStore } from '../../store/useAppStore';
+import ErrorBoundary from '../../components/ErrorBoundary';
+import SkeletonLoader from '../../components/SkeletonLoader';
 
 const Home = () => {
-  const [category,setCategory] = useState(0) ;
-  const { sidebar } = useSidebarStore();
-  
+  const isCollapsed = useAppStore((state) => state.isCollapsed);
+
   return (
-    <div>
-      <Sidebar category={category} setCategory={setCategory} />
-      <div className={`container ${sidebar ? '' : 'large-container'}`}>
-        <Feed category={category}/>
+    <>
+      <div className={`flex w-full ${isCollapsed ? '' : ''}`}>
+        <ErrorBoundary>
+          <Suspense fallback={<SkeletonLoader />}>
+            <Feed />
+          </Suspense>
+        </ErrorBoundary>
       </div>
-    </div>
+    </>
   )
 }
 
